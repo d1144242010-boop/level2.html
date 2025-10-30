@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs性別平權 - 情境題</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+    background: url('https://images.unsplash.com/photo-1604856524034-5b831b8f6ec7?auto=format&fit=crop&w=1920&q=80') no-repeat center center;
+    background-size: cover;
+  }
+
+  header {
+    position: fixed;
+    top: 20px;
+    left: 30px;
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+  }
+
+  #scoreboard {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    font-size: 20px;
+    color: white;
+    background: rgba(0,0,0,0.4);
+    padding: 10px 20px;
+    border-radius: 15px;
+  }
+
+  /* 花朵 */
+  .flower {
+    position: absolute;
+    width: 100px;
+    cursor: pointer;
+    transition: transform 0.3s;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .flower:hover {
+    transform: scale(1.15);
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0); }
+  }
+
+  /* 題組彈窗 */
+  #question-box {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    padding: 30px;
+    width: 85%;
+    max-width: 700px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    text-align: center;
+    transition: 0.3s;
+  }
+  #question-box.active {
+    display: block;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  #question-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #00796b;
+    margin-bottom: 15px;
+  }
+
+  .drag-item {
+    background: #009688;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    margin: 5px;
+    display: inline-block;
+    cursor: grab;
+    transition: 0.2s;
+  }
+  .drag-item:hover { transform: scale(1.1); }
+
+  #drop-area {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .drop-zone {
+    width: 46%;
+    background: #f0f0f0;
+    border: 3px dashed #aaa;
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 140px;
+    transition: 0.3s;
+  }
+
+  .drop-zone.over {
+    background: #c8f5ef;
+    border-color: #009688;
+  }
+
+  /* 結果畫面 */
+  #result-box {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: rgba(255,255,255,0.97);
+    border-radius: 20px;
+    text-align: center;
+    padding: 50px;
+    width: 85%;
+    max-width: 600px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    transition: 0.3s;
+  }
+  #result-box.active {
+    display: block;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  #result-box h2 {
+    font-size: 32px;
+    color: #00796b;
+    margin-bottom: 10px;
+  }
+
+  /* 按鈕 */
+  .btn {
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #009688;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 15px;
+  }
+  .btn:hover { background: #00796b; }
+
+  /* === 下載證書按鈕強調區 === */
+  #certificate-section {
+    margin-top: 20px;
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+
+  #certificate-btn {
+    display: inline-block;
+    background: white;
+    color: #00796b;
+    border: 3px solid #00796b;
+    font-weight: bold;
+    font-size: 20px;
+    border-radius: 12px;
+    padding: 15px 35px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  #certificate-btn:hover {
+    background: #00796b;
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<header>SDGs性別平權 - 情境題</header>
+<div id="scoreboard">答對題數：<span id="score">0</span> / 6</div>
+
+<!-- 花朵圖示 -->
+<img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" class="flower" id="flower1">
+<img src="https://cdn-icons-png.flaticon.com/512/616/616554.png" class="flower" id="flower2">
+<img src="https://cdn-icons-png.flaticon.com/512/1055/1055646.png" class="flower" id="flower3">
+
+<!-- 題目區 -->
+<div id="question-box">
+  <h3 id="question-title"></h3>
+  <div id="drag-area"></div>
+  <div id="drop-area">
+    <div class="drop-zone" id="equal-zone"><h4>性別平等 🌈</h4></div>
+    <div class="drop-zone" id="unequal-zone"><h4>不平等 🚫</h4></div>
+  </div>
+</div>
+
+<!-- 結果區 -->
+<div id="result-box">
+  <h2 id="result-title"></h2>
+  <p id="result-msg"></p>
+  <button class="btn" id="retry-btn" style="display:none;">再次挑戰</button>
+
+  <div id="certificate-section" style="display:none;">
+    <p style="font-size:20px; color:#00796b; font-weight:bold;">🎉 恭喜成為平權達人！</p>
+    <button id="certificate-btn">📜 下載學習證書</button>
+  </div>
+</div>
+
+<script>
+const sets = [
+  {
+    title: "教育機會",
+    equal: ["女生與男生享有同等受教權", "鼓勵所有人學習理工與文科"],
+    unequal: ["只讓男生上學", "女生不能念理工科"]
+  },
+  {
+    title: "職場平權",
+    equal: ["提供同工同酬", "男性也能請育嬰假"],
+    unequal: ["升遷只考慮男性", "女性薪資較低"]
+  },
+  {
+    title: "家庭角色",
+    equal: ["夫妻共同分擔家務", "父母共同照顧小孩"],
+    unequal: ["家務是女性責任", "男性不應帶孩子"]
+  }
+];
+
+let score = 0;
+let answered = 0;
+
+// 隨機放置花朵
+document.querySelectorAll(".flower").forEach((f, i) => {
+  const x = Math.random() * (window.innerWidth - 100);
+  const y = window.innerHeight * 0.6 + Math.random() * (window.innerHeight * 0.3);
+  f.style.left = x + "px";
+  f.style.top = y + "px";
+  f.addEventListener("click", () => showQuestion(i));
+});
+
+const qBox = document.getElementById("question-box");
+const dragArea = document.getElementById("drag-area");
+const equalZone = document.getElementById("equal-zone");
+const unequalZone = document.getElementById("unequal-zone");
+const scoreText = document.getElementById("score");
+
+function showQuestion(i) {
+  const set = sets[i];
+  qBox.classList.add("active");
+  document.getElementById("question-title").textContent = `🌼 題組：${set.title}`;
+  dragArea.innerHTML = "";
+
+  const all = [
+    ...set.equal.map(t => ({text: t, type: "equal"})),
+    ...set.unequal.map(t => ({text: t, type: "unequal"}))
+  ].sort(() => Math.random() - 0.5);
+
+  all.forEach(item => {
+    const el = document.createElement("div");
+    el.classList.add("drag-item");
+    el.textContent = item.text;
+    el.draggable = true;
+    el.dataset.type = item.type;
+    el.addEventListener("dragstart", dragStart);
+    dragArea.appendChild(el);
+  });
+}
+
+function dragStart(e) {
+  e.dataTransfer.setData("type", e.target.dataset.type);
+  e.dataTransfer.setData("text", e.target.textContent);
+}
+
+[equalZone, unequalZone].forEach(zone => {
+  zone.addEventListener("dragover", e => e.preventDefault());
+  zone.addEventListener("drop", dropItem);
+  zone.addEventListener("dragenter", () => zone.classList.add("over"));
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+});
+
+function dropItem(e) {
+  e.preventDefault();
+  const type = e.dataTransfer.getData("type");
+  const text = e.dataTransfer.getData("text");
+  const zoneType = e.target.id.includes("equal") ? "equal" : "unequal";
+  const el = document.createElement("div");
+  el.classList.add("drag-item");
+  el.textContent = text;
+  e.target.appendChild(el);
+  if (type === zoneType) score++;
+  answered++;
+  scoreText.textContent = score;
+  if (answered === 6) showResult();
+}
+
+function showResult() {
+  qBox.classList.remove("active");
+  const rBox = document.getElementById("result-box");
+  const title = document.getElementById("result-title");
+  const msg = document.getElementById("result-msg");
+  const retry = document.getElementById("retry-btn");
+  const cert = document.getElementById("certificate-section");
+
+  let level = "";
+  if (score <= 2) level = "再加油 💪";
+  else if (score <= 4) level = "進步中 🌱";
+  else level = "平權達人 🌈";
+
+  title.textContent = level;
+  msg.textContent = `你答對了 ${score} 題，共 6 題。`;
+  rBox.classList.add("active");
+
+  if (level === "平權達人 🌈") {
+    cert.style.display = "block";
+  } else {
+    retry.style.display = "inline-block";
+  }
+
+  retry.onclick = () => location.reload();
+  document.getElementById("certificate-btn").onclick = () => location.href = "certificate.html";
+}
+</script>
+</body>
+</html>
